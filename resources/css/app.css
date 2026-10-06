@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  /* Our Custom Hotel Colors */
+  --color-hotel-gold: #C5A059;
+  --color-hotel-dark: #1A1A1B;
+  
+  /* Our Custom Hotel Fonts */
+  --font-serif: "Playfair Display", serif;
+  --font-sans: "Montserrat", sans-serif;
+}
+
+/* Prevents interactive elements from flickering on page load */
+[x-cloak] { display: none !important; }
