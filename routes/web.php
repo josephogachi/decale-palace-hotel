@@ -4,7 +4,11 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\PageController;
 use App\Models\Booking;
+use App\Http\Controllers\ContactController;
 
+Route::post('/contact', [ContactController::class, 'send'])
+    ->middleware('throttle:5,1')
+    ->name('contact.send');
 /*
 |--------------------------------------------------------------------------
 | Web Routes - Decale Jewel Stone
