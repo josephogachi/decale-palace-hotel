@@ -1,136 +1,173 @@
 {{-- resources/views/dining.blade.php --}}
 @extends('layouts.app')
 
-@section('title', 'Culinary Excellence | Decale Dining')
+@section('title', 'Culinary Excellence | Decale Palace Hotel Dining')
 
 @section('content')
 
-{{-- 1. Hero Section --}}
-<section class="relative h-[60vh] flex items-center justify-center overflow-hidden">
-    <div class="absolute inset-0 bg-[#0F0F0F]/50 z-10"></div>
-<img src="{{ asset('images/dining/dining-hero.jpg') }}" class="absolute inset-0 w-full h-full object-cover" alt="Decale Dining">    
-    <div class="relative z-20 text-center px-6">
-        <div class="flex items-center justify-center gap-3 mb-4">
-            <span class="w-12 h-[1px] bg-[#D4AF37]"></span>
-            <p class="text-[#D4AF37] font-bold uppercase tracking-[0.3em] text-xs">A Taste of Nairobi</p>
-            <span class="w-12 h-[1px] bg-[#D4AF37]"></span>
-        </div>
-        <h1 class="font-luxury text-5xl md:text-7xl text-white">Fine <span class="italic text-[#D4AF37]">Dining</span></h1>
+{{-- 1. Hero --}}
+<section class="relative h-[55vh] min-h-[360px] flex items-center justify-center overflow-hidden bg-[#0F0F0F]">
+    <img src="{{ asset('images/dining/dining-hero.jpg') }}" alt="Decale Palace Hotel dining" class="absolute inset-0 w-full h-full object-cover">
+    <div class="absolute inset-0 bg-[#0F0F0F]/55"></div>
+    <div class="relative text-center px-6">
+        <p class="text-sm text-[#D4AF37] mb-4">A taste of Nairobi</p>
+        <h1 class="font-luxury text-5xl md:text-7xl text-white leading-[1.1]">Fine <span class="italic text-[#D4AF37]">Dining</span></h1>
     </div>
 </section>
 
-{{-- 2. Culinary Introduction --}}
-<section class="py-20 bg-[#FDFCFB] border-b border-gray-100">
+{{-- 2. Introduction --}}
+<section class="py-16 md:py-24 bg-white">
     <div class="max-w-3xl mx-auto px-6 text-center">
-        <h2 class="font-luxury text-3xl text-[#0F0F0F] mb-6">World-Class Gastronomy</h2>
-        <p class="text-gray-500 font-light leading-relaxed">
-            From our artisan coffee roasted in the Kenyan highlands to our chef's signature fusion dishes, 
-            every ingredient is sourced locally and prepared with international flair. 
+        <h2 class="font-luxury text-3xl md:text-4xl text-[#0F0F0F] leading-tight">World-class gastronomy</h2>
+        <p class="mt-6 text-gray-600 leading-relaxed">
+            From our artisan coffee roasted in the Kenyan highlands to our chef's signature fusion dishes,
+            every ingredient is sourced locally and prepared with international flair.
             Whether you are here for a business lunch or a romantic dinner, we set the stage for a memorable experience.
         </p>
     </div>
 </section>
 
-{{-- 3. The Dynamic Digital Menu --}}
-<section class="py-24 bg-[#FDFCFB]">
+{{-- 3. Menu (categories come from the admin dashboard via $menuCategories) --}}
+<section class="pb-20 md:pb-28 bg-white" id="menu">
     <div class="max-w-6xl mx-auto px-6">
-        
-        @forelse($menuCategories as $categoryName => $items)
-            <div class="mb-32">
-                {{-- Category Header --}}
-                <div class="flex flex-col items-center mb-16">
-                    <h3 class="font-luxury text-4xl text-[#0F0F0F] mb-2 uppercase tracking-tight">{{ $categoryName }}</h3>
-                    <div class="w-16 h-[2px] bg-[#D4AF37]"></div>
-                </div>
 
-                {{-- Menu Items Grid --}}
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-20 gap-y-12">
-                    @foreach($items as $item)
-                        <div class="group flex items-start gap-6 border-b border-gray-50 pb-8 hover:border-[#D4AF37]/30 transition-colors">
-                            
-                            {{-- Optional Dish Image --}}
-                            @if($item->image)
-                                <div class="w-20 h-20 rounded-full overflow-hidden flex-shrink-0 shadow-lg border-2 border-white">
-                                    <img src="{{ asset('storage/' . $item->image) }}" class="w-full h-full object-cover" alt="{{ $item->name }}">
-                                </div>
-                            @endif
+        @if(count($menuCategories))
 
-                            <div class="flex-grow">
-                                <div class="flex justify-between items-baseline mb-2">
-                                    <h4 class="font-bold text-[#0F0F0F] uppercase tracking-wide text-sm group-hover:text-[#C8102E] transition-colors">
-                                        {{ $item->name }}
-                                    </h4>
-                                    <span class="text-[#D4AF37] font-bold text-sm">KES {{ number_format($item->price) }}</span>
-                                </div>
-                                <p class="text-gray-400 text-xs font-light leading-relaxed italic">
-                                    {{ $item->description }}
-                                </p>
-                                
-                                {{-- Dietary Tags --}}
-                                @if($item->tags)
-                                    <div class="mt-3 flex gap-2">
-                                        @foreach(is_string($item->tags) ? json_decode($item->tags, true) : $item->tags as $tag)
-                                            <span class="text-[9px] uppercase font-bold tracking-tighter text-[#C8102E]/70 px-2 py-0.5 rounded border border-[#C8102E]/20">
-                                                {{ $tag }}
-                                            </span>
-                                        @endforeach
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
+            {{-- Category tabs: built from whatever categories exist --}}
+            @if(count($menuCategories) > 1)
+                <div class="flex gap-2 overflow-x-auto pb-2 md:justify-center [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Menu categories" id="menu-tabs">
+                    @foreach($menuCategories as $categoryName => $items)
+                        <button type="button" role="tab"
+                                id="tab-{{ Str::slug($categoryName) }}"
+                                data-target="{{ Str::slug($categoryName) }}"
+                                aria-selected="{{ $loop->first ? 'true' : 'false' }}"
+                                class="menu-tab shrink-0 px-5 py-2.5 text-sm font-semibold transition-colors {{ $loop->first ? 'bg-[#0F0F0F] text-[#D4AF37]' : 'text-gray-500 hover:text-[#0F0F0F]' }}">
+                            {{ $categoryName }}
+                        </button>
                     @endforeach
                 </div>
+            @endif
+
+            {{-- Category panels --}}
+            <div class="mt-12 md:mt-16">
+                @foreach($menuCategories as $categoryName => $items)
+                    <div class="menu-panel" id="{{ Str::slug($categoryName) }}" role="tabpanel" aria-labelledby="tab-{{ Str::slug($categoryName) }}">
+                        <h3 class="font-luxury text-3xl md:text-4xl text-[#0F0F0F] text-center">{{ $categoryName }}</h3>
+
+                        <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-x-16 lg:gap-x-24 gap-y-10">
+                            @foreach($items as $item)
+                                @php
+                                    $tags = is_string($item->tags) ? (json_decode($item->tags, true) ?: []) : ($item->tags ?: []);
+                                @endphp
+                                <div class="group flex items-start gap-5">
+
+                                    @if($item->image)
+                                        <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" loading="lazy" decoding="async"
+                                             class="w-20 h-20 shrink-0 object-cover bg-gray-100">
+                                    @endif
+
+                                    <div class="flex-grow min-w-0">
+                                        <div class="flex justify-between items-baseline gap-4">
+                                            <h4 class="font-luxury text-xl text-[#0F0F0F] group-hover:text-[#C8102E] transition-colors">{{ $item->name }}</h4>
+                                            <span class="shrink-0 text-sm font-semibold text-[#D4AF37]">KES {{ number_format($item->price) }}</span>
+                                        </div>
+
+                                        @if($item->description)
+                                            <p class="mt-1.5 text-sm text-gray-500 leading-relaxed">{{ $item->description }}</p>
+                                        @endif
+
+                                        @if(count($tags))
+                                            <div class="mt-3 flex flex-wrap gap-2">
+                                                @foreach($tags as $tag)
+                                                    <span class="bg-[#C8102E]/5 text-[#C8102E] text-[11px] font-medium px-2.5 py-1">{{ $tag }}</span>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
             </div>
-        @empty
-            <div class="text-center py-20">
-                <p class="font-luxury text-xl text-gray-400 italic">Our seasonal menu is currently being updated. Please check back shortly.</p>
+
+        @else
+            <div class="text-center py-16">
+                <p class="font-luxury text-xl text-gray-400">Our seasonal menu is currently being updated. Please check back shortly.</p>
             </div>
-        @endforelse
+        @endif
 
     </div>
 </section>
 
-{{-- 4. Bar & Beverage Highlight --}}
-<section class="py-24 bg-[#0F0F0F] relative overflow-hidden">
-    {{-- Decorative Background Text --}}
-    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[15rem] font-bold text-white/[0.02] pointer-events-none select-none">
-        LOUNGE
-    </div>
-
-    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 items-center gap-16 relative z-10">
-        <div class="rounded-2xl overflow-hidden shadow-2xl rotate-2 hover:rotate-0 transition-transform duration-700">
-            <img src="{{ asset('images/dining/cocktail.jpg') }}" alt="Signature Cocktails">
-        </div>
+{{-- 4. Lounge --}}
+<section class="py-20 md:py-28 bg-[#0F0F0F]">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 items-center gap-12 lg:gap-20">
+        <img src="{{ asset('images/dining/cocktail.jpg') }}" alt="Signature cocktails" loading="lazy" decoding="async"
+             class="w-full aspect-[4/3] object-cover bg-white/5">
         <div>
-            <p class="text-[#D4AF37] font-bold uppercase tracking-[0.3em] text-[10px] mb-4">Evening Elegance</p>
-            <h2 class="font-luxury text-4xl text-white mb-6">The Jewel Stone Lounge</h2>
-            <p class="text-gray-400 font-light leading-relaxed mb-8">
-                Unwind with our curated selection of international wines, aged spirits, and signature cocktails. 
+            <p class="text-sm text-[#D4AF37]">Evening elegance</p>
+            <h2 class="mt-3 font-luxury text-4xl md:text-5xl text-white leading-[1.1]">The Decale Lounge</h2>
+            <p class="mt-6 text-white/60 leading-relaxed max-w-md">
+                Unwind with our curated selection of international wines, aged spirits, and signature cocktails.
                 Our mixologists are ready to craft your favorites in an atmosphere of sophisticated jazz and low-lit luxury.
             </p>
-            <a href="/contact" class="inline-block border border-[#D4AF37] text-[#D4AF37] px-10 py-4 text-[11px] uppercase font-bold tracking-widest hover:bg-[#D4AF37] hover:text-white transition-all duration-500 rounded-lg">
-                Book a Table
-            </a>
+            <a href="/contact?type=restaurant#enquiry" class="inline-block mt-8 border border-[#D4AF37] text-[#D4AF37] px-8 py-3.5 text-sm font-semibold hover:bg-[#D4AF37] hover:text-[#0F0F0F] transition-colors">Book a table</a>
         </div>
     </div>
 </section>
 
-{{-- 5. Quick Info Cards --}}
-<section class="py-20 bg-[#FDFCFB]">
-    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-10">
-        <div class="p-10 bg-white shadow-sm border border-gray-100 rounded-2xl text-center">
-            <h5 class="font-bold text-[#0F0F0F] uppercase text-xs tracking-widest mb-4">Breakfast</h5>
-            <p class="text-gray-400 text-sm font-light">Daily: 06:30 AM — 10:30 AM</p>
+{{-- 5. Hours --}}
+<section class="py-16 md:py-24 bg-[#FDFCFB]">
+    <div class="max-w-5xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-3 gap-10 text-center">
+        <div>
+            <h5 class="font-luxury text-2xl text-[#0F0F0F]">Breakfast</h5>
+            <p class="mt-2 text-sm text-gray-500">Daily, 06:30 AM to 10:30 AM</p>
         </div>
-        <div class="p-10 bg-[#0F0F0F] shadow-xl rounded-2xl text-center border-t-4 border-[#D4AF37]">
-            <h5 class="font-bold text-[#D4AF37] uppercase text-xs tracking-widest mb-4">Lunch & Dinner</h5>
-            <p class="text-white text-sm font-light">Daily: 12:00 PM — 11:00 PM</p>
+        <div>
+            <h5 class="font-luxury text-2xl text-[#0F0F0F]">Lunch &amp; dinner</h5>
+            <p class="mt-2 text-sm text-gray-500">Daily, 12:00 PM to 11:00 PM</p>
         </div>
-        <div class="p-10 bg-white shadow-sm border border-gray-100 rounded-2xl text-center">
-            <h5 class="font-bold text-[#0F0F0F] uppercase text-xs tracking-widest mb-4">Room Service</h5>
-            <p class="text-gray-400 text-sm font-light">Available 24 Hours</p>
+        <div>
+            <h5 class="font-luxury text-2xl text-[#0F0F0F]">Room service</h5>
+            <p class="mt-2 text-sm text-gray-500">Available 24 hours</p>
         </div>
     </div>
 </section>
+
+<script>
+(function () {
+    var tabs = document.querySelectorAll('.menu-tab');
+    var panels = document.querySelectorAll('.menu-panel');
+    if (!tabs.length) return; // single category: show everything as is
+
+    function show(id) {
+        panels.forEach(function (p) { p.hidden = (p.id !== id); });
+        tabs.forEach(function (t) {
+            var active = t.getAttribute('data-target') === id;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('bg-[#0F0F0F]', active);
+            t.classList.toggle('text-[#D4AF37]', active);
+            t.classList.toggle('text-gray-500', !active);
+            if (active && t.scrollIntoView) {
+                t.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+        });
+    }
+
+    tabs.forEach(function (t) {
+        t.addEventListener('click', function () {
+            var id = t.getAttribute('data-target');
+            show(id);
+            if (history.replaceState) history.replaceState(null, '', '#' + id);
+        });
+    });
+
+    // Open the tab named in the URL (e.g. /dining#dinner), otherwise the first one
+    var fromHash = location.hash.replace('#', '');
+    var valid = Array.prototype.some.call(panels, function (p) { return p.id === fromHash; });
+    show(valid ? fromHash : panels[0].id);
+})();
+</script>
 
 @endsection

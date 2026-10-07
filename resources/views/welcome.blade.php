@@ -182,39 +182,47 @@
     </div>
 </div>
 @endif
-{{-- INTRO --}}
-<section class="max-w-7xl mx-auto px-5 md:px-8 pt-16 md:pt-24 pb-16 md:pb-24 grid md:grid-cols-12 gap-12 md:gap-16 items-center">
+{{-- INTRO: the Eastleigh story --}}
+@php
+    // Edit these to match what truly sets the hotel apart
+    $reasons = [
+        ['title' => 'Quiet rooms',          'text' => 'Real rest, even in the middle of one of Nairobi\'s busiest districts.'],
+        ['title' => 'Secure by design',     'text' => 'Round-the-clock security and Orbita smart locks on our rooms.'],
+        ['title' => 'Everything under one roof', 'text' => 'Restaurant and coffee house, gym, barber and spa, laundry, a mosque and 24-hour room service.'],
+        ['title' => 'Made for working trips', 'text' => 'Fast fiber internet, conference facilities and airport pickup.'],
+    ];
+@endphp
 
-    {{-- Text --}}
-    <div class="md:col-span-5">
-        <span class="block w-12 h-px bg-[#D4AF37]" aria-hidden="true"></span>
+<section class="max-w-7xl mx-auto px-5 md:px-8 py-16 md:py-24">
 
-        <h2 class="mt-6 font-luxury text-4xl md:text-5xl text-[#0F0F0F] leading-[1.1]">Calm, in the middle of Nairobi</h2>
+    <div class="grid md:grid-cols-12 gap-12 md:gap-16 items-center">
 
-        <p class="mt-6 text-gray-600 leading-relaxed max-w-md">Decale Palace Hotel pairs classic architecture with modern comforts. Rooms are quiet, service is attentive, and the city's business district and landmarks are a short drive away.</p>
-
-        <div class="mt-8 pt-5 border-t border-[#0F0F0F]/10 max-w-md">
-            <p class="text-sm text-gray-500">Weekend stays from KSh 15,000. <a href="#booking" class="text-[#C8102E] underline underline-offset-4 hover:text-[#0F0F0F] transition-colors">Book your dates</a></p>
-        </div>
-
-        <a href="/about" class="inline-block mt-8 border border-[#0F0F0F] px-6 py-3 text-sm font-semibold hover:bg-[#0F0F0F] hover:text-[#D4AF37] transition-colors">About the hotel</a>
-    </div>
-
-    {{-- Image with offset gold frame --}}
-    <div class="md:col-span-7">
-        <figure class="group relative mb-3 mr-3 md:mb-5 md:mr-5">
-            {{-- Offset frame: settles toward the photo on hover --}}
-            <span class="absolute inset-0 translate-x-3 translate-y-3 md:translate-x-5 md:translate-y-5 border border-[#D4AF37] transition-transform duration-500 ease-out group-hover:translate-x-2 group-hover:translate-y-2 motion-reduce:transition-none" aria-hidden="true"></span>
-
+        {{-- Image, with a note card overlapping its lower edge --}}
+        <figure class="md:col-span-7">
             <img src="{{ asset('images/about/hotel-exterior.png') }}" alt="Decale Palace Hotel exterior" width="1000" height="700" loading="lazy" decoding="async"
-                 class="relative w-full aspect-[4/3] object-cover">
-
-            <figcaption class="absolute bottom-0 left-0 bg-[#0F0F0F] text-white pl-5 pr-6 py-3 flex items-center gap-3">
-                <span class="w-6 h-px bg-[#D4AF37]" aria-hidden="true"></span>
-                <span class="font-luxury text-base md:text-lg">Eastleigh, Nairobi</span>
+                 class="w-full aspect-[4/3] object-cover bg-gray-100">
+            <figcaption class="relative -mt-10 ml-5 md:ml-8 max-w-[17rem] bg-[#0F0F0F] p-5 text-white">
+                <span class="block font-luxury text-xl">Eastleigh, Nairobi</span>
+                <span class="mt-1 block text-sm text-white/60">A short drive from the CBD.</span>
             </figcaption>
         </figure>
+
+        {{-- Story --}}
+        <div class="md:col-span-5">
+            <h2 class="font-luxury text-4xl md:text-5xl text-[#0F0F0F] leading-[1.1]">Busy outside. <span class="text-[#D4AF37] italic">Calm inside.</span></h2>
+
+            <div class="mt-6 space-y-4 text-gray-600 leading-relaxed max-w-md">
+                <p>Eastleigh is one of Nairobi's busiest districts. What began as a quiet suburb in the early 20th century grew into a trading hub where wholesalers, shoppers and travellers from across East Africa meet every day. Its markets, malls and restaurants, shaped by a large Somali community that earned it the nickname Little Mogadishu, rarely slow down.</p>
+                <p>Decale Palace Hotel was built for the people who keep this district moving: traders, business travellers and families. Step inside and the noise stays behind.</p>
+            </div>
+
+            <p class="mt-6 text-sm text-gray-500">Weekend stays from KSh 15,000. <a href="#booking" class="text-[#C8102E] underline underline-offset-4 hover:text-[#0F0F0F] transition-colors">Book your dates</a></p>
+
+            <a href="/about" class="inline-block mt-8 border border-[#0F0F0F] px-6 py-3 text-sm font-semibold hover:bg-[#0F0F0F] hover:text-[#D4AF37] transition-colors">About the hotel</a>
+        </div>
     </div>
+
+    
 </section>
 
 {{-- ROOMS --}}
@@ -229,12 +237,11 @@
     .rooms-track::-webkit-scrollbar { display: none; }
     .rooms-track > .room-slide { scroll-snap-align: start; }
 
-    /* Flip card */
-    .room-flip { perspective: 1400px; }
+    /* Square flip card */
+    .room-flip { position: relative; aspect-ratio: 1 / 1; perspective: 1400px; }
     .room-flip-inner {
-        position: relative;
-        width: 100%;
-        height: 100%;
+        position: absolute;
+        inset: 0;
         transform-style: preserve-3d;
         transition: transform .8s cubic-bezier(.4, .2, .2, 1);
     }
@@ -246,13 +253,22 @@
         border-radius: 14px;
         overflow: hidden;
     }
-    .room-back { transform: rotateY(180deg); }
+    .room-back { transform: rotateY(180deg); background-color: #ffffff; }
 
     @media (hover: hover) {
         .room-flip:hover .room-flip-inner { transform: rotateY(180deg); }
     }
     .room-flip:focus-within .room-flip-inner,
     .room-flip.is-flipped .room-flip-inner { transform: rotateY(180deg); }
+
+    /* Keep the back face tidy inside a square */
+    .room-clamp {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+    }
+    @media (min-width: 640px) { .room-clamp { -webkit-line-clamp: 3; } }
 
     @media (prefers-reduced-motion: reduce) {
         .room-flip-inner { transition-duration: .01ms; }
@@ -300,20 +316,20 @@
                             $img = (is_array($room->images) && count($room->images)) ? asset('storage/' . $room->images[0]) : $fallbackRoom;
                         @endphp
 
-                        <article class="room-slide flex-none w-[86%] sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
-                            <div class="room-flip h-[420px] sm:h-[440px]" tabindex="0" aria-label="{{ $room->name }}">
+                        <article class="room-slide flex-none w-[82%] sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
+                            <div class="room-flip w-full" tabindex="0" aria-label="{{ $room->name }}">
                                 <div class="room-flip-inner">
 
                                     {{-- FRONT --}}
                                     <div class="room-face room-front bg-[#1a1a1a]">
-                                        <img src="{{ $img }}" alt="{{ $room->name }}" width="800" height="600" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover">
+                                        <img src="{{ $img }}" alt="{{ $room->name }}" width="800" height="800" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover">
                                         <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
 
                                         <a href="{{ route('suites') }}"
                                            class="absolute top-5 left-0 bg-[#D4AF37] text-[#0F0F0F] text-xs font-semibold tracking-widest px-3 py-5 hover:bg-white transition-colors"
                                            style="writing-mode: vertical-rl; transform: rotate(180deg);">BOOK</a>
 
-                                        <div class="absolute inset-x-0 bottom-0 p-6">
+                                        <div class="absolute inset-x-0 bottom-0 p-5 sm:p-6">
                                             <p class="text-sm text-[#D4AF37] font-semibold">
                                                 @if($disc > 0)<s class="text-white/50 font-normal mr-1">KES {{ number_format($prev) }}</s>@endif
                                                 KES {{ number_format($cur) }}
@@ -328,29 +344,39 @@
                                         </div>
                                     </div>
 
-                                    {{-- BACK --}}
-                                    <div class="room-face room-back bg-[#161616] border border-white/10 p-7 flex flex-col">
-                                        <p class="text-sm text-[#D4AF37] font-semibold">
-                                            @if($disc > 0)<s class="text-white/40 font-normal mr-1">KES {{ number_format($prev) }}</s>@endif
-                                            KES {{ number_format($cur) }}
-                                            <span class="text-white/50 font-normal">(${{ number_format($cur / $rate, 2) }}) per night</span>
-                                        </p>
-                                        <h3 class="font-luxury text-2xl mt-2">{{ $room->name }}</h3>
-                                        <p class="mt-3 text-sm text-white/60 leading-relaxed">{{ Str::limit(strip_tags($room->description), 110) }}</p>
+                                    {{-- BACK: white with abstract shapes --}}
+                                    <div class="room-face room-back text-[#0F0F0F]">
+                                        <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                                            <circle cx="385" cy="15" r="150" fill="#D4AF37" opacity="0.14"/>
+                                            <circle cx="30" cy="395" r="115" fill="#C8102E" opacity="0.06"/>
+                                            <path d="M0 285 C70 240 140 320 225 285 S350 225 400 270 V400 H0 Z" fill="#D4AF37" opacity="0.09"/>
+                                            <circle cx="335" cy="310" r="26" fill="#D4AF37" opacity="0.16"/>
+                                            <circle cx="95" cy="70" r="10" fill="#C8102E" opacity="0.10"/>
+                                        </svg>
 
-                                        @if(count($amen))
-                                            <ul class="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm text-white/70">
-                                                @foreach(array_slice($amen, 0, 4) as $a)
-                                                    <li class="flex items-center gap-2 min-w-0">
-                                                        <svg class="w-4 h-4 shrink-0 text-[#D4AF37]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $amenIcon($a) }}"/></svg>
-                                                        <span class="truncate">{{ $a }}</span>
-                                                    </li>
-                                                @endforeach
-                                            </ul>
-                                        @endif
+                                        <div class="relative h-full p-5 sm:p-6 flex flex-col">
+                                            <p class="text-sm text-[#B08D1A] font-semibold">
+                                                @if($disc > 0)<s class="text-gray-400 font-normal mr-1">KES {{ number_format($prev) }}</s>@endif
+                                                KES {{ number_format($cur) }}
+                                                <span class="text-gray-500 font-normal">(${{ number_format($cur / $rate, 2) }}) per night</span>
+                                            </p>
+                                            <h3 class="font-luxury text-2xl mt-1.5 leading-tight">{{ $room->name }}</h3>
+                                            <p class="room-clamp mt-2 text-sm text-gray-600 leading-relaxed">{{ Str::limit(strip_tags($room->description), 110) }}</p>
 
-                                        <div class="mt-auto pt-5">
-                                            <a href="{{ route('suites') }}" class="inline-block bg-[#D4AF37] px-6 py-3 text-xs font-semibold tracking-widest text-[#0F0F0F] hover:bg-white transition-colors">VIEW DETAILS</a>
+                                            @if(count($amen))
+                                                <ul class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs sm:text-sm text-gray-700">
+                                                    @foreach(array_slice($amen, 0, 4) as $a)
+                                                        <li class="flex items-center gap-2 min-w-0">
+                                                            <svg class="w-4 h-4 shrink-0 text-[#D4AF37]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $amenIcon($a) }}"/></svg>
+                                                            <span class="truncate">{{ $a }}</span>
+                                                        </li>
+                                                    @endforeach
+                                                </ul>
+                                            @endif
+
+                                            <div class="mt-auto pt-3">
+                                                <a href="{{ route('suites') }}" class="inline-block bg-[#0F0F0F] px-5 py-2.5 text-xs font-semibold tracking-widest text-[#D4AF37] hover:bg-[#C8102E] hover:text-white transition-colors">VIEW DETAILS</a>
+                                            </div>
                                         </div>
                                     </div>
 
@@ -379,6 +405,106 @@
     </div>
 </section>
 
+<script>
+(function () {
+    var track = document.getElementById('rooms-track');
+    if (!track) return;
+
+    var prev = document.getElementById('rooms-prev');
+    var next = document.getElementById('rooms-next');
+    var dotsWrap = document.getElementById('rooms-dots');
+    var controls = document.getElementById('rooms-controls');
+    var section = document.getElementById('rooms-section');
+    var pages = 1;
+    var paused = false;
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function step() {
+        var slide = track.querySelector('.room-slide');
+        if (!slide) return track.clientWidth;
+        var gap = parseFloat(getComputedStyle(track).columnGap) || 24;
+        return slide.getBoundingClientRect().width + gap;
+    }
+
+    function pageWidth() { return track.clientWidth; }
+
+    function buildDots() {
+        pages = Math.max(1, Math.round(track.scrollWidth / pageWidth()));
+        dotsWrap.innerHTML = '';
+        controls.style.display = track.scrollWidth <= track.clientWidth + 2 ? 'none' : 'flex';
+        for (var i = 0; i < pages; i++) {
+            (function (i) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.setAttribute('aria-label', 'Go to page ' + (i + 1));
+                b.className = 'w-2.5 h-2.5 rounded-full transition-colors bg-white/30';
+                b.addEventListener('click', function () {
+                    track.scrollTo({ left: i * pageWidth(), behavior: 'smooth' });
+                });
+                dotsWrap.appendChild(b);
+            })(i);
+        }
+        update();
+    }
+
+    function update() {
+        var max = track.scrollWidth - track.clientWidth;
+        var ratio = max > 0 ? track.scrollLeft / max : 0;
+        var active = Math.round(ratio * (pages - 1));
+        Array.prototype.forEach.call(dotsWrap.children, function (d, i) {
+            d.classList.toggle('bg-[#D4AF37]', i === active);
+            d.classList.toggle('bg-white/30', i !== active);
+        });
+        prev.disabled = track.scrollLeft <= 2;
+        next.disabled = track.scrollLeft >= max - 2;
+        prev.classList.toggle('opacity-40', prev.disabled);
+        next.classList.toggle('opacity-40', next.disabled);
+    }
+
+    prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: 'smooth' }); });
+    next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: 'smooth' }); });
+    track.addEventListener('scroll', function () { window.requestAnimationFrame(update); }, { passive: true });
+    window.addEventListener('resize', buildDots);
+
+    // Gentle automatic horizontal movement; pauses while the visitor interacts
+    function autoAdvance() {
+        if (paused || reduceMotion || document.hidden) return;
+        var max = track.scrollWidth - track.clientWidth;
+        if (max <= 2) return;
+        if (track.scrollLeft >= max - 2) {
+            track.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+            track.scrollBy({ left: step(), behavior: 'smooth' });
+        }
+    }
+    var timer = setInterval(autoAdvance, 4500);
+
+    ['mouseenter', 'focusin', 'touchstart'].forEach(function (evt) {
+        section.addEventListener(evt, function () { paused = true; }, { passive: true });
+    });
+    ['mouseleave', 'focusout'].forEach(function (evt) {
+        section.addEventListener(evt, function () { paused = false; });
+    });
+    section.addEventListener('touchend', function () {
+        setTimeout(function () { paused = false; }, 6000);
+    }, { passive: true });
+
+    // Touch devices: tap a card to flip it, tap again (or another card) to flip back
+    if (window.matchMedia('(hover: none)').matches) {
+        var cards = track.querySelectorAll('.room-flip');
+        cards.forEach(function (card) {
+            card.addEventListener('click', function (e) {
+                if (e.target.closest('a')) return; // let links work
+                var wasFlipped = card.classList.contains('is-flipped');
+                cards.forEach(function (c) { c.classList.remove('is-flipped'); });
+                if (!wasFlipped) card.classList.add('is-flipped');
+            });
+        });
+    }
+
+    buildDots();
+})();
+</script>
 <script>
 (function () {
     var track = document.getElementById('rooms-track');
@@ -496,49 +622,171 @@
         </div>
     </div>
 </section>
-
 {{-- EVENTS --}}
-<section class="lazy-sec bg-[#FDFCFB] border-y border-gray-200 py-16 md:py-24">
+<section class="lazy-sec bg-white py-16 md:py-24">
     <div class="max-w-7xl mx-auto px-5 md:px-8">
-        <div class="flex items-end justify-between gap-4 mb-10">
+        <div class="flex items-end justify-between gap-4 mb-12">
             <div>
-                <h2 class="font-luxury text-3xl md:text-4xl text-[#0F0F0F]">Conferences and events</h2>
-                <p class="mt-3 text-gray-600 max-w-md text-sm">Meeting rooms and halls for corporate days, weddings and galas.</p>
+                <h2 class="font-luxury text-4xl md:text-5xl text-[#0F0F0F] leading-[1.1]">Conferences and events</h2>
+                <p class="mt-4 text-gray-600 max-w-md">Meeting rooms and halls for corporate days, weddings and galas.</p>
             </div>
-            <a href="/events" class="text-sm text-[#C8102E] underline underline-offset-4 whitespace-nowrap">All venues</a>
+            <a href="/events" class="text-sm text-[#C8102E] underline underline-offset-4 whitespace-nowrap hover:text-[#0F0F0F] transition-colors">All venues</a>
         </div>
-        <div class="grid md:grid-cols-3 gap-6">
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
             @forelse($conferenceHalls ?? [] as $hall)
-                <article class="bg-white border border-gray-200 flex flex-col">
-                    <img src="{{ asset('storage/' . $hall->image_url) }}" alt="{{ $hall->name }}" width="800" height="600" loading="lazy" decoding="async" class="w-full aspect-[4/3] object-cover">
-                    <div class="p-6 flex flex-col flex-grow">
-                        <h3 class="font-luxury text-xl text-[#0F0F0F]">{{ $hall->name }}</h3>
+                @php
+                    $features = (isset($hall->features) && is_iterable($hall->features))
+                        ? collect($hall->features)->take(5)->implode(', ')
+                        : 'A/V equipment, high-speed WiFi, catering';
+                @endphp
+
+                <article class="group flex flex-col">
+                    <div class="overflow-hidden bg-gray-100">
+                        <img src="{{ asset('storage/' . $hall->image_url) }}" alt="{{ $hall->name }}" width="800" height="600" loading="lazy" decoding="async"
+                             class="w-full aspect-[4/3] object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-105 motion-reduce:transition-none">
+                    </div>
+
+                    <div class="mt-5 flex flex-col flex-grow">
+                        <h3 class="font-luxury text-2xl text-[#0F0F0F]">{{ $hall->name }}</h3>
                         <p class="mt-1 text-sm text-[#C8102E]">Up to {{ $hall->capacity }} guests</p>
-                        <p class="mt-3 text-sm text-gray-500 leading-relaxed flex-grow">{{ Str::limit(strip_tags($hall->description), 110) }}</p>
-                        <p class="mt-4 text-xs text-gray-400">
-                            @if(isset($hall->features) && is_iterable($hall->features)){{ collect($hall->features)->take(5)->implode(', ') }}@else A/V equipment, high-speed WiFi, catering @endif
-                        </p>
+                        <p class="mt-3 text-sm text-gray-600 leading-relaxed flex-grow">{{ Str::limit(strip_tags($hall->description), 110) }}</p>
+                        <p class="mt-3 text-sm text-gray-400">{{ $features }}</p>
                         <a href="/events" class="mt-5 inline-block self-start border border-[#0F0F0F] px-5 py-2.5 text-sm font-semibold hover:bg-[#0F0F0F] hover:text-[#D4AF37] transition-colors">Explore venue</a>
                     </div>
                 </article>
             @empty
-                <p class="col-span-full border border-dashed border-gray-300 py-12 text-center text-gray-400">No event spaces are listed right now.</p>
+                <p class="col-span-full py-12 text-center text-gray-400">No event spaces are listed right now.</p>
             @endforelse
         </div>
     </div>
 </section>
+{{-- WHY DECALE PALACE + AMENITIES --}}
+<style>
+    /* Entrance animations (only active once JS adds .reveal-ready, so content never stays hidden) */
+    .reveal-ready .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity .7s ease, transform .7s cubic-bezier(.2, .7, .2, 1);
+        transition-delay: var(--d, 0ms);
+    }
+    .reveal-ready .reveal.is-in { opacity: 1; transform: none; }
 
-{{-- WHY DECALE PALACE --}}
-<section class="lazy-sec bg-[#0F0F0F] text-white py-16 md:py-24">
-    <div class="max-w-7xl mx-auto px-5 md:px-8 grid md:grid-cols-12 gap-10">
-        <h2 class="md:col-span-4 font-luxury text-3xl md:text-4xl leading-tight">Why guests choose Decale Palace</h2>
-        <div class="md:col-span-8 grid sm:grid-cols-3 gap-8 text-sm">
-            <div class="border-t-2 border-[#D4AF37] pt-4"><h3 class="font-semibold text-base">Secure stay</h3><p class="mt-2 text-white/60 leading-relaxed">Orbita smart locks on every room and discreet 24/7 surveillance.</p></div>
-            <div class="border-t-2 border-[#D4AF37] pt-4"><h3 class="font-semibold text-base">Central location</h3><p class="mt-2 text-white/60 leading-relaxed">Close to Parklands, the business district and Nairobi's landmarks.</p></div>
-            <div class="border-t-2 border-[#D4AF37] pt-4"><h3 class="font-semibold text-base">Personal service</h3><p class="mt-2 text-white/60 leading-relaxed">Our concierge plans dining, transfers and events around you.</p></div>
+    /* Icons draw themselves in as the card appears */
+    .reveal-ready .draw {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        transition: stroke-dashoffset 1.2s ease;
+        transition-delay: calc(var(--d, 0ms) + 250ms);
+    }
+    .reveal-ready .reveal.is-in .draw { stroke-dashoffset: 0; }
+</style>
+
+@php
+    $whyDecale = [
+        ['title' => 'Secure stay',       'text' => 'Orbita smart locks on every room and discreet 24/7 surveillance.'],
+        ['title' => 'Central location',  'text' => 'In the heart of Eastleigh, a short drive from the business district and Nairobi\'s landmarks.'],
+        ['title' => 'Personal service',  'text' => 'Our concierge plans dining, transfers and events around you.'],
+    ];
+
+    // Icons are 24x24 outline SVGs. Paths marked "draw" animate in.
+    $amenityList = [
+        [
+            'title' => 'Gym',
+            'text'  => 'Keep up your routine while you travel.',
+            'icon'  => '<path class="draw" pathLength="1" d="M6.5 6.5v11"/><path class="draw" pathLength="1" d="M17.5 6.5v11"/><path class="draw" pathLength="1" d="M3.5 9v6"/><path class="draw" pathLength="1" d="M20.5 9v6"/><path class="draw" pathLength="1" d="M6.5 12h11"/>',
+        ],
+        [
+            'title' => 'Barber & Spa',
+            'text'  => 'Grooming and relaxation, on site.',
+            'icon'  => '<circle class="draw" pathLength="1" cx="6" cy="6" r="3"/><circle class="draw" pathLength="1" cx="6" cy="18" r="3"/><path class="draw" pathLength="1" d="M20 4 8.12 15.88"/><path class="draw" pathLength="1" d="M14.47 14.48 20 20"/><path class="draw" pathLength="1" d="M8.12 8.12 12 12"/>',
+        ],
+        [
+            'title' => 'Security',
+            'text'  => 'Round-the-clock security with 24/7 surveillance.',
+            'icon'  => '<path class="draw" pathLength="1" d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3z"/><path class="draw" pathLength="1" d="m9 12 2 2 4-4"/>',
+        ],
+        [
+            'title' => 'Airport pickup',
+            'text'  => 'Arrange your transfer from the airport to the hotel.',
+            'icon'  => '<path class="draw" pathLength="1" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>',
+        ],
+        [
+            'title' => 'Lift',
+            'text'  => 'Lift access up to the 10th floor.',
+            'icon'  => '<rect class="draw" pathLength="1" x="4" y="3" width="16" height="18" rx="1"/><path class="draw" pathLength="1" d="M12 3v18"/><path class="draw" pathLength="1" d="m6.5 11 1.5-1.5L9.5 11"/><path class="draw" pathLength="1" d="m14.5 13 1.5 1.5 1.5-1.5"/>',
+        ],
+        [
+            'title' => 'Laundry',
+            'text'  => 'Laundry service for longer stays and business trips.',
+            'icon'  => '<rect class="draw" pathLength="1" x="4" y="2.5" width="16" height="19" rx="2"/><circle class="draw" pathLength="1" cx="12" cy="14" r="4"/><path class="draw" pathLength="1" d="M7.5 6h3"/><path class="draw" pathLength="1" d="M15.5 6h1"/>',
+        ],
+    ];
+@endphp
+
+<section class="lazy-sec bg-[#0F0F0F] text-white py-16 md:py-24" id="why-decale">
+    <div class="max-w-7xl mx-auto px-5 md:px-8">
+
+        {{-- Why guests choose us --}}
+        <div class="grid md:grid-cols-12 gap-12 md:gap-10">
+            <h2 class="reveal md:col-span-4 font-luxury text-4xl md:text-5xl leading-[1.1]">Why guests choose Decale Palace</h2>
+
+            <div class="md:col-span-8 grid sm:grid-cols-3 gap-10">
+                @foreach($whyDecale as $i => $item)
+                    <div class="reveal group" style="--d: {{ 120 + $i * 120 }}ms">
+                        <p class="font-luxury text-4xl text-[#D4AF37] opacity-50 group-hover:opacity-100 transition-opacity duration-500">0{{ $i + 1 }}</p>
+                        <h3 class="mt-4 font-luxury text-xl">{{ $item['title'] }}</h3>
+                        <p class="mt-2 text-sm text-white/60 leading-relaxed">{{ $item['text'] }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
+        {{-- Amenities --}}
+        <div class="mt-20 md:mt-28">
+            <div class="reveal max-w-xl">
+                <h2 class="font-luxury text-3xl md:text-4xl leading-tight">Amenities</h2>
+                <p class="mt-3 text-sm text-white/60 leading-relaxed">Everything you need for a comfortable stay, under one roof.</p>
+            </div>
+
+            <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                @foreach($amenityList as $i => $amenity)
+                    <div class="reveal group bg-white/[0.04] hover:bg-white/[0.08] transition-colors duration-500 p-7 md:p-8" style="--d: {{ ($i % 3) * 120 }}ms">
+                        <svg class="w-10 h-10 text-[#D4AF37]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $amenity['icon'] !!}</svg>
+                        <h3 class="mt-6 font-luxury text-xl group-hover:text-[#D4AF37] transition-colors duration-500">{{ $amenity['title'] }}</h3>
+                        <p class="mt-2 text-sm text-white/60 leading-relaxed">{{ $amenity['text'] }}</p>
+                    </div>
+                @endforeach
+            </div>
         </div>
     </div>
 </section>
+
+<script>
+(function () {
+    var section = document.getElementById('why-decale');
+    if (!section) return;
+
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var items = section.querySelectorAll('.reveal');
+
+    // No animation support or reduced motion: leave everything visible
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+
+    section.classList.add('reveal-ready');
+
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+    items.forEach(function (el) { observer.observe(el); });
+})();
+</script>
 
 {{-- NEARBY --}}
 <section class="lazy-sec max-w-7xl mx-auto px-5 md:px-8 py-16 md:py-24">
@@ -558,16 +806,80 @@
     </div>
 </section>
 
-{{-- GUEST NOTES --}}
-<section class="lazy-sec bg-[#FDFCFB] border-t border-gray-200 py-16 md:py-24">
+{{-- GUEST REVIEWS (Google style) --}}
+@php
+    // Optional, set in config/hotel.php. The summary only shows when both values exist.
+    $googleReviewUrl   = config('hotel.google_review_url', 'https://www.google.com/travel/hotels/s/idiCHo3M7zyFDumo7');
+    $googleRating      = config('hotel.google_rating');        // e.g. 4.7
+    $googleReviewCount = config('hotel.google_review_count');  // e.g. 128
+
+    $avatarColors = ['#1A73E8', '#D93025', '#188038', '#E37400', '#9334E6', '#12A4AF'];
+    $starPath = 'M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z';
+@endphp
+
+<section class="lazy-sec bg-[#FDFCFB] py-16 md:py-24">
     <div class="max-w-7xl mx-auto px-5 md:px-8">
-        <h2 class="font-luxury text-3xl md:text-4xl text-[#0F0F0F]">What guests say</h2>
-        <div class="mt-10 grid md:grid-cols-3 gap-8">
-            @foreach($reviews as [$name, $type, $text])
-                <blockquote class="border-l-2 border-[#D4AF37] pl-5">
-                    <p class="text-gray-700 leading-relaxed">&ldquo;{{ $text }}&rdquo;</p>
-                    <footer class="mt-4 text-sm"><span class="font-semibold text-[#0F0F0F]">{{ $name }}</span><span class="text-gray-500">, {{ $type }}</span></footer>
-                </blockquote>
+
+        {{-- Header: title, optional rating summary, review button --}}
+        <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div>
+                <h2 class="font-luxury text-4xl md:text-5xl text-[#0F0F0F] leading-[1.1]">What guests say</h2>
+
+                @if($googleRating && $googleReviewCount)
+                    <div class="mt-5 flex items-center gap-3">
+                        <span class="text-3xl font-semibold text-[#0F0F0F]">{{ number_format((float) $googleRating, 1) }}</span>
+                        <span class="flex" aria-label="Rated {{ $googleRating }} out of 5">
+                            @for($s = 1; $s <= 5; $s++)
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="{{ $s <= round($googleRating) ? '#FBBC04' : '#DADCE0' }}" aria-hidden="true"><path d="{{ $starPath }}"/></svg>
+                            @endfor
+                        </span>
+                        <span class="text-sm text-gray-500">{{ number_format((int) $googleReviewCount) }} Google reviews</span>
+                    </div>
+                @endif
+            </div>
+
+            <a href="{{ $googleReviewUrl }}" target="_blank" rel="noopener"
+               class="inline-flex items-center justify-center gap-3 self-start bg-white px-6 py-3.5 text-sm font-semibold text-[#0F0F0F] shadow-[0_1px_4px_rgba(0,0,0,0.15)] hover:shadow-[0_2px_10px_rgba(0,0,0,0.2)] transition-shadow">
+                <svg class="w-5 h-5 shrink-0" viewBox="0 0 48 48" aria-hidden="true">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+                Review us on Google
+            </a>
+        </div>
+
+        {{-- Review cards: each item is [name, type, text] with an optional 4th value for the star rating (1 to 5, defaults to 5) --}}
+        <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
+            @foreach($reviews as $review)
+                @php
+                    $r      = array_values((array) $review);
+                    $name   = $r[0] ?? '';
+                    $type   = $r[1] ?? '';
+                    $text   = $r[2] ?? '';
+                    $rating = max(1, min(5, (int) ($r[3] ?? 5)));
+                    $color  = $avatarColors[crc32($name) % count($avatarColors)];
+                    $initial = mb_strtoupper(mb_substr(trim($name), 0, 1));
+                @endphp
+
+                <article class="bg-white p-6 rounded-xl shadow-[0_1px_3px_rgba(0,0,0,0.1)] flex flex-col">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-white font-semibold" style="background-color: {{ $color }}" aria-hidden="true">{{ $initial }}</span>
+                        <div class="min-w-0">
+                            <p class="font-semibold text-[#0F0F0F] leading-tight truncate">{{ $name }}</p>
+                            @if($type)<p class="text-sm text-gray-500 truncate">{{ $type }}</p>@endif
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex" aria-label="Rated {{ $rating }} out of 5">
+                        @for($s = 1; $s <= 5; $s++)
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="{{ $s <= $rating ? '#FBBC04' : '#DADCE0' }}" aria-hidden="true"><path d="{{ $starPath }}"/></svg>
+                        @endfor
+                    </div>
+
+                    <p class="mt-3 text-sm text-gray-700 leading-relaxed">{{ $text }}</p>
+                </article>
             @endforeach
         </div>
     </div>
